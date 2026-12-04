@@ -47,3 +47,15 @@ def receive_file(reader,file,size):
             raise EOFError("file transfere not complete")
         file.write(chunk)
         remaining -= len(chunk)
+
+def valid_filename(name):
+    # we need to chack the file name, because we dont want the client to get access to folders he should not 
+    return (isinstance(name, str) and bool(name)
+            and name not in ('.', '..') and not name.startswith('.upload-')
+            and not any(c in name for c in '/\\:\x00<>"|?*')
+            and not name.endswith((' ', '.'))
+            and all(ord(c) >= 32 for c in name))
+
+
+def valid_size(size):
+    return type(size) is int and size >= 0
