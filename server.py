@@ -2,16 +2,16 @@ import os
 import socket
 import tempfile
 import threading # we need so each clinet runs concurently
-import pathlib as path
+from pathlib import Path
 from protocol import(PORT,send_file,send_json,receive_file,receive_json,valid_filename,valid_size)
 
 HOST = "0.0.0.0"
-SHARED_DIR = path(__file__).resolve().parent / 'shared'
+SHARED_DIR = Path(__file__).resolve().parent / 'shared'
 UPLOAD_LOCK = threading.Lock() # used so the all clints can read at the same time but one only uploads
 PENDING = set()
 
 def error(conn,message):
-    send_json(conn,{"status":"ERROR","message":"message"})
+    send_json(conn,{"status":"ERROR","message":message})
 
 
 def list_files(conn):
@@ -40,11 +40,11 @@ def upload(conn , reader, request):
 
     try:
         try:
-            file = tempfile.NamedTemporaryFile(mode="wb",dir=SHARED_DIR,prefix="upload-",delete=False)
+            file = tempfile.NamedTemporaryFile(mode="wb",dir=SHARED_DIR,prefix=".upload-",delete=False)
         except OSError:
-            return error("cant create server file")
+            return error(conn,"cant create server file")
 
-        temp_path = path(file.name)
+        temp_path = Path(file.name)
         with file:
             send_json(conn,{'status': 'READY'})
             receive_file(reader,file,size)

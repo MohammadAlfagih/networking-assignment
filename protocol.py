@@ -4,14 +4,14 @@ BUFFER_SIZE = 64 * 1024
 PORT = 5000
 
 def send_json(sock, message):
-    sock.sandall(
+    sock.sendall(
         json.dumps(message).encode("utf-8") + b"\n" 
         # since tcp dont knwo where the message ends
         # we add \n to every message as indictor of message has end
     )
 
 def receive_json(reader):
-    line = reader.line()
+    line = reader.readline()
 
     if not line:
         raise EOFError("connection close") # error because we expect \n
